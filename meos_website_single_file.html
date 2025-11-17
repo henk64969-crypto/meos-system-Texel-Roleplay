@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MEOS — Mobiel Effecten Ondersteunend Systeem (Demo)</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#0f1724; --accent:#0ea5a3; --muted:#94a3b8; --glass: rgba(255,255,255,0.03);
+      --success:#10b981; --danger:#ef4444; --surface:#0b1220;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#07101b 0%, #06111a 100%);color:#e6eef6}
+    .app{max-width:1100px;margin:24px auto;padding:18px}
+    header{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#08707a);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .title{font-size:18px;font-weight:700}
+    .subtitle{color:var(--muted);font-size:13px}
+    .top-actions{margin-left:auto;display:flex;gap:8px}
+    button{background:var(--glass);border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:8px;color:inherit;cursor:pointer}
+    .container{display:grid;grid-template-columns:320px 1fr;gap:14px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .sidebar .section{margin-bottom:12px}
+    .search input, .login input, .form-row input, select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+    .search button{width:100%;margin-top:8px}
+    h3{margin:4px 0 10px}
+    .list{display:flex;flex-direction:column;gap:8px}
+    .item{padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;justify-content:space-between;align-items:center}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;text-align:left;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:13px}
+    .actions{display:flex;gap:8px}
+    .muted{color:var(--muted);font-size:13px}
+    .badge{padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);font-size:12px}
+    .mini{font-size:12px;padding:6px 8px}
+    .danger{color:var(--danger)}
+    .success{color:var(--success)}
+    .flex{display:flex;gap:8px;align-items:center}
+    .big{font-size:20px;font-weight:700}
+    footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+    /* responsive */
+    @media (max-width:900px){
+      .container{grid-template-columns:1fr}
+      .top-actions{display:none}
+    }
+    /* small helpers */
+    .hidden{display:none}
+    .center{text-align:center}
+    .row{display:flex;gap:8px}
+    .form-row{display:flex;flex-direction:column;gap:6px}
+    .small{font-size:12px}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.03);background:transparent}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">ME</div>
+        <div>
+          <div class="title">MEOS — Mobiel Effecten Ondersteunend Systeem (Demo)</div>
+          <div class="subtitle">Demo interface — lokaal opgeslagen data • Nederlands</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-sample">Laad voorbeelddata</button>
+        <button id="btn-clear">Wis data</button>
+        <button id="btn-export">Exporteer JSON</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <aside class="sidebar">
+        <div class="card">
+          <div class="login">
+            <h3>Inloggen</h3>
+            <div class="form-row">
+              <label>Agentnaam</label>
+              <input id="agentName" placeholder="Bijv. Agent_de_Vries" />
+            </div>
+            <div class="form-row">
+              <label>Uitzendcode (PIN)</label>
+              <input id="agentPin" placeholder="1234" />
+            </div>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <button id="btn-login">Login</button>
+              <button id="btn-logout" class="hidden">Logout</button>
+            </div>
+            <div id="loginState" class="muted small" style="margin-top:8px">Niet ingelogd</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section">
+            <h3>Zoeken</h3>
+            <div class="search">
+              <div class="form-row">
+                <label>Kenteken</label>
+                <input id="searchPlate" placeholder="NL-1234-AB" />
+                <button id="btn-search-plate">Zoek kenteken</button>
+              </div>
+              <hr style="margin:10px 0;border:none;border-top:1px dashed rgba(255,255,255,0.03)" />
+              <div class="form-row">
+                <label>Persoonsnaam / ID</label>
+                <input id="searchName" placeholder="Achternaam, Voornaam of ID" />
+                <button id="btn-search-person">Zoek persoon</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section">
+            <h3>Snelle acties</h3>
+            <div class="list">
+              <div class="item"><div>Nieuwe boete</div><div><button id="openFine">Maak</button></div></div>
+              <div class="item"><div>Nieuwe melding</div><div><button id="openReport">Meld</button></div></div>
+              <div class="item"><div>Open dossier</div><div><button id="openDossiers">Dossiers</button></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section center">
+            <div class="big" id="pointsTotal">0</div>
+            <div class="muted">Totaal strafpunten in systeem</div>
+          </div>
+        </div>
+
+      </aside>
+
+      <section>
+        <div class="card" style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h3>Resultaat & Acties</h3>
+              <div class="muted">Zoek een kenteken of persoon om details te zien</div>
+            </div>
+            <div class="flex">
+              <div class="badge">Gebruiker: <span id="currentAgent">—</span></div>
+              <div class="badge">Versie demo</div>
+            </div>
+          </div>
+
+          <div id="resultArea" style="margin-top:12px">
+            <p class="muted">Nog geen zoekresultaat geselecteerd.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Dossiers & Boetes</h3>
+          <div style="overflow:auto;max-height:420px">
+            <table id="tableRecords">
+              <thead>
+                <tr><th>Type</th><th>Titel / Naam</th><th>Betrokkene</th><th>Datum</th><th>Acties</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <footer>Demo MEOS — lokaal opgeslagen in je browser (localStorage). Niet voor productie.</footer>
+  </div>
+
+  <!-- Modals (simple) -->
+  <div id="modal" class="hidden" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:60">
+    <div style="width:100%;max-width:720px;background:var(--card);border-radius:12px;padding:16px;border:1px solid rgba(255,255,255,0.04)">
+      <div id="modalContent"></div>
+      <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px">
+        <button id="modalCancel">Annuleer</button>
+        <button id="modalOk">Opslaan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple MEOS demo application
+    const lsKey = 'meos_demo_v1';
+    let state = {agents:[],persons:[],plates:[],records:[]};
+    const $ = id => document.getElementById(id);
+
+    // Utilities
+    const now = ()=>new Date().toISOString();
+
+    function save(){localStorage.setItem(lsKey, JSON.stringify(state)); render();}
+    function load(){const raw=localStorage.getItem(lsKey); if(raw){try{state=JSON.parse(raw)}catch(e){console.error(e)}} render();}
+
+    // sample data
+    function loadSample(){state={agents:[{name:'Agent_de_Vries',pin:'1234'}],persons:[{id:'P001',name:'Jansen, Jan',dob:'1990-02-12',address:'Straat 12, Amsterdam',notes:'Rijbewijs B'}, {id:'P002',name:'Peters, Lotte',dob:'1995-07-01',address:'Laan 4, Utrecht',notes:'Geen strafblad'}],plates:[{plate:'NL-12-AB',ownerId:'P001',make:'VW Golf',color:'Zwart'},{plate:'NL-34-CD',ownerId:'P002',make:'Audi A3',color:'Wit'}],records:[{type:'boete',title:'Snelheid +20',personId:'P001',plate:'NL-12-AB',points:2,fine:240,date:now(),author:'Agent_de_Vries',notes:'Aangehouden op A1'},{type:'melding',title:'Vermist kenteken',personId:'P002',plate:'NL-34-CD',points:0,fine:0,date:now(),author:'Agent_de_Vries',notes:'Opgelost'}]}; save();}
+
+    // Render functions
+    function render(){
+      // agent
+      const current = state.currentAgent || null;
+      $('currentAgent').textContent = current ? current.name : '—';
+      $('loginState').textContent = current ? ('Ingelogd als ' + current.name) : 'Niet ingelogd';
+      $('btn-logout').classList.toggle('hidden', !current);
+
+      // totals
+      const totalPoints = state.records.reduce((s,r)=>s+(r.points||0),0);
+      $('pointsTotal').textContent = totalPoints;
+
+      // table
+      const tbody = document.querySelector('#tableRecords tbody'); tbody.innerHTML='';
+      state.records.slice().reverse().forEach((r, idx)=>{
+        const tr = document.createElement('tr');
+        const person = state.persons.find(p=>p.id===r.personId) || {name: r.personId || '—'};
+        tr.innerHTML = `<td>${r.type}</td><td>${r.title}</td><td>${person.name||'—'}</td><td>${new Date(r.date).toLocaleString()}</td><td><div class="actions"><button data-idx="${idx}" class="btn-view">Bekijk</button><button data-idx="${idx}" class="btn-delete">Verwijder</button></div></td>`;
+        tbody.appendChild(tr);
+      });
+
+      // resultArea remains as is unless a search triggered
+    }
+
+    // Modal helpers
+    function openModal(html, okCb, opts={okText:'Opslaan', cancelText:'Annuleer'}){
+      $('modalContent').innerHTML = html;
+      $('modalOk').textContent = opts.okText;
+      $('modalCancel').textContent = opts.cancelText;
+      $('modal').classList.remove('hidden');
+
+      function cleanup(){ $('modal').classList.add('hidden'); $('modalOk').onclick=null; $('modalCancel').onclick=null; }
+      $('modalCancel').onclick = ()=>{ cleanup(); }
+      $('modalOk').onclick = ()=>{ okCb(); cleanup(); }
+    }
+
+    // Actions
+    $('btn-login').onclick = ()=>{
+      const name = $('agentName').value.trim(); const pin = $('agentPin').value.trim();
+      if(!name||!pin){alert('Vul agentnaam en PIN in.'); return}
+      // find agent or create
+      let agent = state.agents.find(a=>a.name===name && a.pin===pin);
+      if(!agent){ agent = {name, pin}; state.agents.push(agent); }
+      state.currentAgent = {name: agent.name}; save();
+      alert('Ingelogd als ' + agent.name);
+    }
+    $('btn-logout').onclick = ()=>{ delete state.currentAgent; save(); }
+
+    // Search plate
+    $('btn-search-plate').onclick = ()=>{
+      const plate = $('searchPlate').value.trim(); if(!plate){alert('Vul een kenteken in'); return}
+      const match = state.plates.find(p=>p.plate.toLowerCase()===plate.toLowerCase());
+      if(!match){ $('resultArea').innerHTML = `<div class="muted">Geen kenteken gevonden. <button id="btn-create-plate">Toevoegen</button></div>`; $('btn-create-plate')?.addEventListener('click', ()=>openCreatePlate(plate)); return }
+      const owner = state.persons.find(p=>p.id===match.ownerId) || {name:'Onbekend'};
+      $('resultArea').innerHTML = `<div><div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${match.plate}</strong><div class="muted">${match.make || ''} — ${match.color || ''}</div></div><div class="muted small">Eigenaar: ${owner.name}</div></div><div style="margin-top:10px" class="row"><button id="btn-issue-fine">Boete uitschrijven</button><button id="btn-view-owner">Toon eigenaar</button></div></div>`;
+      $('btn-issue-fine').onclick = ()=> openFineForm({plate:match.plate, personId: match.ownerId});
+      $('btn-view-owner').onclick = ()=> showPerson(owner.id || null);
+    }
+
+    // Search person
+    $('btn-search-person').onclick = ()=>{
+      const q = $('searchName').value.trim().toLowerCase(); if(!q){alert('Vul een zoekterm in'); return}
+      const results = state.persons.filter(p=>p.name.toLowerCase().includes(q) || p.id.toLowerCase()===q);
+      if(results.length===0){ $('resultArea').innerHTML = `<div class="muted">Geen persoon gevonden. <button id="btn-create-person">Persoon toevoegen</button></div>`; $('btn-create-person')?.addEventListener('click', ()=>openCreatePerson(q)); return }
+      const list = results.map(r=>`<div class="item"><div><strong>${r.name}</strong><div class="muted small">ID: ${r.id} • ${r.dob}</div></div><div><button class="btn-open-person" data-id="${r.id}">Open</button></div></div>`).join('');
+      $('resultArea').innerHTML = `<div><h4>Gevonden personen</h4><div class="list">${list}</div></div>`;
+      document.querySelectorAll('.btn-open-person').forEach(b=>b.onclick = e=> showPerson(e.target.dataset.id));
+    }
+
+    function showPerson(id){
+      const p = state.persons.find(x=>x.id===id);
+      if(!p){ alert('Persoon niet gevonden'); return }
+      const ownedPlates = state.plates.filter(pl=>pl.ownerId===p.id).map(x=>x.plate).join(', ')||'—';
+      $('resultArea').innerHTML = `<div><h4>${p.name}</h4><div class="muted small">ID: ${p.id} • Geboren: ${p.dob}</div><p style="margin-top:8px">Adres: ${p.address || '—'}</p><p>Notities: ${p.notes || '—'}</p><p>Kentekens: ${ownedPlates}</p><div style="margin-top:10px" class="row"><button id="btn-add-note">Notitie</button><button id="btn-issue-fine-person">Boete</button></div></div>`;
+      $('btn-add-note').onclick = ()=>{
+        const note = prompt('Nieuwe notitie voor persoon:'); if(!note) return; p.notes = (p.notes||'') + '\n' + note; save();
+      }
+      $('btn-issue-fine-person').onclick = ()=> openFineForm({personId:p.id});
+    }
+
+    function openCreatePlate(defaultPlate=''){
+      openModal(`<h3>Nieuw kenteken toevoegen</h3><div class="form-row"><label>Kenteken</label><input id="m_plate" value="${defaultPlate}" /></div><div class="form-row"><label>Eigenaar ID (optioneel)</label><input id="m_owner" placeholder="P001" /></div><div class="form-row"><label>Auto (merk)</label><input id="m_make" placeholder="Bijv. VW Golf" /></div><div class="form-row"><label>Kleur</label><input id="m_color" placeholder="Zwart" /></div>`, ()=>{
+        const plate = document.getElementById('m_plate').value.trim(); const owner = document.getElementById('m_owner').value.trim(); const make = document.getElementById('m_make').value.trim(); const color = document.getElementById('m_color').value.trim();
+        if(!plate){alert('Vul kenteken in'); return}
+        state.plates.push({plate,ownerId: owner|| null,make,color}); save();
+      }, {okText:'Toevoegen'});
+    }
+
+    function openCreatePerson(defaultName=''){
+      openModal(`<h3>Nieuwe persoon</h3><div class="form-row"><label>Naam (Achternaam, Voornaam)</label><input id="p_name" value="${defaultName}" /></div><div class="form-row"><label>ID</label><input id="p_id" value="P${String(Math.floor(Math.random()*900)+100)}" /></div><div class="form-row"><label>Geboortedatum</label><input id="p_dob" placeholder="YYYY-MM-DD" /></div><div class="form-row"><label>Adres</label><input id="p_addr" /></div>`, ()=>{
+        const name = document.getElementById('p_name').value.trim(); const id = document.getElementById('p_id').value.trim(); const dob = document.getElementById('p_dob').value.trim(); const addr = document.getElementById('p_addr').value.trim();
+        if(!name||!id){alert('Naam en ID zijn verplicht'); return}
+        state.persons.push({id,name,dob,address:addr}); save();
+      }, {okText:'Toevoegen'});
+    }
+
+    function openFineForm(pref={}){
+      const plateVal = pref.plate || '';
+      openModal(`<h3>Boete / Sanctie</h3>
+        <div class="form-row"><label>Titel</label><input id="f_title" placeholder="Bijv. Snelheid +20" /></div>
+        <div class="form-row"><label>Persoon ID (optioneel)</label><input id="f_person" value="${pref.personId||''}" /></div>
+        <div class="form-row"><label>Kenteken (optioneel)</label><input id="f_plate" value="${plateVal}" /></div>
+        <div class="form-row"><label>Boetebedrag (€)</label><input id="f_fine" value="240" /></div>
+        <div class="form-row"><label>Strafpunten</label><input id="f_points" value="2" /></div>
+        <div class="form-row"><label>Notities</label><input id="f_notes" /></div>
+      `, ()=>{
+        const title = document.getElementById('f_title').value.trim(); const personId = document.getElementById('f_person').value.trim(); const plate = document.getElementById('f_plate').value.trim(); const fine = parseInt(document.getElementById('f_fine').value)||0; const points = parseInt(document.getElementById('f_points').value)||0; const notes = document.getElementById('f_notes').value.trim();
+        if(!title){alert('Vul een titel in'); return}
+        state.records.push({type:'boete',title,personId:personId||null,plate:plate||null,points,fine,date:now(),author: state.currentAgent ? state.currentAgent.name : 'Onbekend',notes}); save();
+      }, {okText:'Uitschrijven'});
+    }
+
+    // Open report
+    $('openReport').onclick = ()=>{
+      openModal(`<h3>Nieuwe melding</h3>
+        <div class="form-row"><label>Titel</label><input id="r_title" /></div>
+        <div class="form-row"><label>Betrokkene ID (optioneel)</label><input id="r_person" /></div>
+        <div class="form-row"><label>Kenteken (optioneel)</label><input id="r_plate" /></div>
+        <div class="form-row"><label>Notities</label><input id="r_notes" /></div>
+      `, ()=>{
+        const title = document.getElementById('r_title').value.trim(); const personId = document.getElementById('r_person').value.trim(); const plate = document.getElementById('r_plate').value.trim(); const notes = document.getElementById('r_notes').value.trim();
+        if(!title){alert('Vul een titel in'); return}
+        state.records.push({type:'melding',title,personId:personId||null,plate:plate||null,points:0,fine:0,date:now(),author: state.currentAgent ? state.currentAgent.name : 'Onbekend',notes}); save();
+      }, {okText:'Melden'});
+    }
+
+    $('openFine').onclick = ()=> openFineForm({});
+    $('openDossiers').onclick = ()=>{
+      const html = `<h3>Dossiers</h3><div style="max-height:420px;overflow:auto"><table><thead><tr><th>Type</th><th>Titel</th><th>Betrokkene</th><th>Datum</th></tr></thead><tbody>${state.records.map(r=>`<tr><td>${r.type}</td><td>${r.title}</td><td>${state.persons.find(p=>p.id===r.personId)?.name||'—'}</td><td>${new Date(r.date).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`;
+      openModal(html, ()=>{}, {okText:'Sluiten', cancelText:'Sluiten'});
+    }
+
+    // table actions (delegation)
+    document.addEventListener('click', (e)=>{
+      if(e.target.classList.contains('btn-view')){
+        const idx = parseInt(e.target.dataset.idx); const r = state.records.slice().reverse()[idx];
+        if(r) openModal(`<h3>${r.title}</h3><p>Type: ${r.type}</p><p>Betrokkene: ${state.persons.find(p=>p.id===r.personId)?.name||'—'}</p><p>Kenteken: ${r.plate||'—'}</p><p>Boete: €${r.fine} • Strafpunten: ${r.points||0}</p><p>Notities: ${r.notes||'—'}</p>`, ()=>{}, {okText:'OK', cancelText:'OK'});
+      }
+      if(e.target.classList.contains('btn-delete')){
+        const idx = parseInt(e.target.dataset.idx); // idx in reversed order
+        if(!confirm('Verwijder dit record?')) return;
+        const realIdx = state.records.length - 1 - idx;
+        state.records.splice(realIdx,1); save();
+      }
+    });
+
+    // Export/import/clear
+    $('btn-export').onclick = ()=>{
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'meos_export.json'; a.click(); URL.revokeObjectURL(url);
+    }
+    $('btn-clear').onclick = ()=>{ if(confirm('Wis alle demo-data uit localStorage?')){localStorage.removeItem(lsKey); state={agents:[],persons:[],plates:[],records:[]}; load();}}
+    $('btn-sample').onclick = ()=>{ if(confirm('Laad voorbeelddata (overschrijft huidige)?')) loadSample(); }
+
+    // initial load
+    load();
+
+    // small UX: close modal on escape
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') document.getElementById('modal').classList.add('hidden') });
+
+  </script>
+</body>
+</html>
